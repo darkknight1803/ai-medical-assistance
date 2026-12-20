@@ -62,11 +62,41 @@ python -m evaluation.run_benchmark --mock
 - **Secrets:** API keys live only in hosting env / local `.env` (gitignored).
   Never zip or commit `.env`, `.venv`, `node_modules`, `dist` or `*.sqlite3`.
   Keys that were ever shared in a ZIP must be rotated.
-- **Provider consent:** analysis requires explicit user consent naming the vision
-  provider; fallback to the other provider and optional enrichments
-  (Hugging Face NLP, RxNav drug lookup, Edge-TTS) are opt-in and off by default,
-  enforced by the backend, not just the UI.
+- **Provider behaviour:** there is no per-request consent gate (owner decision);
+  the app shows a plain notice that the document goes to the configured AI
+  provider. The provider is pinned (no silent Gemini↔OpenAI fallback) and
+  optional enrichments (Hugging Face NLP, RxNav drug lookup) follow server
+  config only, default off.
 - **Emergency safety:** deterministic English/Hindi/Hinglish emergency-phrase
   detection surfaces a "seek emergency care / call 112" escalation. Phrase lists
   and thresholds are **pending clinician review** before real-patient use; the
   app does not diagnose.
+
+## Deploy: Render backend + Supabase data
+
+1. **Supabase first:** create a project, enable Email auth, then run
+   `backend/migrations/001_supabase_schema.sql`,
+   `002_user_health_profile.sql` and `003_supabase_persistence.sql` in the
+   SQL editor (in order). Migration 003 also creates the private
+   `medical-documents` storage bucket. Verify RLS is enabled on all tables.
+2. **Render:** New → Blueprint → connect this repo. `render.yaml` creates the
+   Docker web service from `backend/` with health check `/health` and prompts
+   for the secret env vars: `GEMINI_API_KEY` (rotated key), `SUPABASE_URL`,
+   `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (secret, backend only),
+   `FRONTEND_URL` (deployed frontend origin, for CORS). Production defaults
+   in the blueprint: `ENVIRONMENT=production`, `ALLOW_DEMO_GUEST=false`,
+   `SYNTHETIC_DEMO_MODE=false`.
+3. **Frontend:** set `VITE_API_URL` to the Render service URL and
+   `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (never the service-role
+   key) in the frontend host env, then redeploy.
+4. **Verify:** `GET /health` should show `"storage_backend": "supabase"`,
+   `"synthetic_demo_mode": false`. Sign up, analyze a synthetic document,
+   restart the Render service, and confirm history/reminders still exist.
+
+Data behaviour: signed-in users' analyses, history, extracted lab fields,
+reminders, notifications, push subscriptions, health profile, retention
+setting and audit logs are stored in Supabase. Demo guests use local SQLite
+only (ephemeral on Render — demo data is lost on restart, by design).
+Original uploaded file bytes are **not** stored yet: `documents` rows are
+metadata only (`storage_path` is null) and the bucket is ready for a future
+upload step. The medicine-interaction lookup cache is also local/ephemeral.

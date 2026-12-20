@@ -1,4 +1,12 @@
-"""SQLite persistence with optional Fernet at-rest encryption, retention cleanup, and audit logging."""
+"""Persistence: Supabase (PostgREST) for signed-in users, SQLite for demo guests.
+
+When SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are set and the user_id is a
+real Supabase Auth UUID, analyses/history/retention/audit live in Supabase
+(migrations 001-003) so they survive Render restarts. Demo guests
+(``guest-<uuid>``) and local runs without Supabase keep using SQLite with
+optional Fernet at-rest encryption. A Supabase failure raises instead of
+silently writing to ephemeral local disk.
+"""
 
 from __future__ import annotations
 
@@ -19,6 +27,7 @@ from app.core.paths import get_db_path
 from app.core.config import get_settings
 from app.schemas.analysis import AnalysisResultResponse
 from app.schemas.chat import HistoryEntry
+from app.services import supabase_store
 
 _DB_PATH = get_db_path()
 _ENC_PREFIX = "enc::"
@@ -147,6 +156,9 @@ def save_analysis_record(
     """Persist validated structured analysis per user_id (encrypted at rest when key set)."""
     now_iso = datetime.now(timezone.utc).isoformat()
     stored_payload = encrypt_payload_json(result.model_dump_json())
+    if supabase_store.use_supabase(user_id):
+        _save_analysis_supabase(user_id, filename, result, stored_payload, now_iso)
+        return
     _init_sqlite()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         conn.execute(
@@ -171,8 +183,107 @@ def save_analysis_record(
         conn.commit()
 
 
+def _save_analysis_supabase(
+    user_id: str,
+    filename: str,
+    result: AnalysisResultResponse,
+    stored_payload: str,
+    now_iso: str,
+) -> None:
+    """Upsert document metadata + analysis payload + extracted lab fields.
+
+    Original file bytes are NOT uploaded (documents.storage_path stays null);
+    the validated structured payload is the durable record.
+    """
+    supabase_store.upsert_rows(
+        "documents",
+        [
+            {
+                "user_id": user_id,
+                "analysis_key": result.analysis_id,
+                "storage_path": None,
+                "filename": filename,
+                "mime_type": None,
+                "page_count": result.page_count,
+                "document_type": result.document_type,
+                "language": result.language,
+                "quality_metrics": result.quality_summary.model_dump(mode="json"),
+            }
+        ],
+        on_conflict="user_id,analysis_key",
+    )
+    rows = supabase_store.upsert_rows(
+        "analyses",
+        [
+            {
+                "user_id": user_id,
+                "analysis_key": result.analysis_id,
+                "document_id": None,
+                "filename": filename,
+                "document_type": result.document_type,
+                "language": result.language,
+                "page_count": result.page_count,
+                "summary": result.summary,
+                "warnings": result.warnings,
+                "provider": result.provider,
+                "model": result.model,
+                "payload_json": stored_payload,
+                "created_at": now_iso,
+            }
+        ],
+        on_conflict="user_id,analysis_key",
+    )
+    analysis_uuid = rows[0].get("id") if rows else None
+    if not analysis_uuid:
+        return
+    # Refresh extracted lab fields so trends read current values only.
+    supabase_store.delete_rows(
+        "extracted_fields", user_id, filters={"analysis_id": f"eq.{analysis_uuid}"}
+    )
+    report_date = result.metadata.document_date if result.metadata else None
+    field_rows = []
+    for test in result.tests:
+        ref = test.reference_range
+        field_rows.append(
+            {
+                "analysis_id": analysis_uuid,
+                "user_id": user_id,
+                "field_type": "lab_test",
+                "name": test.name,
+                "label": test.name,
+                "value": None if test.value is None else str(test.value),
+                "unit": test.unit,
+                "ref_low": ref.lower if ref else None,
+                "ref_high": ref.upper if ref else None,
+                "range_status": test.range_status,
+                "reliability": test.reliability,
+                "critical": bool(test.critical),
+                "source_text": test.source_text,
+                "page_number": test.page_number,
+                "bbox": test.bbox,
+                "report_date": report_date,
+                "created_at": now_iso,
+            }
+        )
+    if field_rows:
+        supabase_store.insert_rows("extracted_fields", field_rows)
+
+
 def get_analysis_record(analysis_id: str, user_id: str) -> AnalysisResultResponse | None:
     """Fetch a stored analysis strictly checking user ownership."""
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "analyses",
+            user_id,
+            select="payload_json",
+            filters={"analysis_key": f"eq.{analysis_id}"},
+            limit=1,
+        )
+        if not rows or not rows[0].get("payload_json"):
+            return None
+        return AnalysisResultResponse.model_validate_json(
+            decrypt_payload_json(rows[0]["payload_json"])
+        )
     _init_sqlite()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         row = conn.execute(
@@ -187,6 +298,27 @@ def get_analysis_record(analysis_id: str, user_id: str) -> AnalysisResultRespons
 
 def list_user_history(user_id: str, limit: int = 25) -> list[HistoryEntry]:
     """List analysis history belonging exclusively to user_id."""
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "analyses",
+            user_id,
+            select="analysis_key,filename,document_type,language,page_count,created_at,summary",
+            order="created_at.desc",
+            limit=limit,
+        )
+        return [
+            HistoryEntry(
+                analysis_id=r.get("analysis_key") or "",
+                filename=r.get("filename") or "",
+                document_type=r.get("document_type") or "unknown",
+                language=r.get("language") or "en",
+                page_count=r.get("page_count") or 1,
+                created_at=str(r.get("created_at") or ""),
+                summary=r.get("summary") or "",
+            )
+            for r in rows
+            if r.get("analysis_key")
+        ]
     _init_sqlite()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         rows = conn.execute(
@@ -217,6 +349,15 @@ def list_user_history(user_id: str, limit: int = 25) -> list[HistoryEntry]:
 
 def delete_analysis_record(analysis_id: str, user_id: str) -> bool:
     """Delete an analysis owned by user_id."""
+    if supabase_store.use_supabase(user_id):
+        # extracted_fields cascade from analyses; remove the document row too.
+        deleted = supabase_store.delete_rows(
+            "analyses", user_id, filters={"analysis_key": f"eq.{analysis_id}"}
+        )
+        supabase_store.delete_rows(
+            "documents", user_id, filters={"analysis_key": f"eq.{analysis_id}"}
+        )
+        return len(deleted) == 1
     _init_sqlite()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         cursor = conn.execute(
@@ -229,6 +370,11 @@ def delete_analysis_record(analysis_id: str, user_id: str) -> bool:
 
 def get_retention_days(user_id: str) -> int | None:
     """Return configured retention days (7, 30, 90) or None for 'keep'."""
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "user_retention_settings", user_id, select="retention_days", limit=1
+        )
+        return rows[0].get("retention_days") if rows else None
     _init_sqlite()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         row = conn.execute(
@@ -243,6 +389,19 @@ def set_retention_days(user_id: str, retention_days: int | None) -> int | None:
     if retention_days is not None and retention_days not in _VALID_RETENTION_DAYS:
         raise ValueError("retention_days must be 7, 30, 90, or null ('keep').")
     now_iso = datetime.now(timezone.utc).isoformat()
+    if supabase_store.use_supabase(user_id):
+        supabase_store.upsert_rows(
+            "user_retention_settings",
+            [
+                {
+                    "user_id": user_id,
+                    "retention_days": retention_days,
+                    "updated_at": now_iso,
+                }
+            ],
+            on_conflict="user_id",
+        )
+        return retention_days
     _init_sqlite()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         conn.execute(
@@ -289,6 +448,29 @@ def cleanup_expired_user_data(now: datetime | None = None) -> dict[str, int]:
                 deleted_notifications += cur_n.rowcount
         conn.commit()
 
+    if supabase_store.supabase_configured():
+        policies = supabase_store.select_all_rows(
+            "user_retention_settings",
+            select="user_id,retention_days",
+            filters={"retention_days": "not.is.null"},
+        )
+        for policy in policies:
+            uid = policy.get("user_id")
+            days = policy.get("retention_days")
+            if not supabase_store.is_uuid_user(uid) or not isinstance(days, int) or days <= 0:
+                continue
+            cutoff_iso = (ref_now - timedelta(days=days)).isoformat()
+            deleted_analyses += len(
+                supabase_store.delete_rows(
+                    "analyses", uid, filters={"created_at": f"lt.{cutoff_iso}"}
+                )
+            )
+            deleted_notifications += len(
+                supabase_store.delete_rows(
+                    "notifications", uid, filters={"created_at": f"lt.{cutoff_iso}"}
+                )
+            )
+
     return {
         "deleted_analyses": deleted_analyses,
         "deleted_notifications": deleted_notifications,
@@ -321,6 +503,21 @@ def record_audit_log(
     ip_address: str | None = None,
 ) -> None:
     """Record a privacy-safe audit log entry with resource_id and salted ip_hash."""
+    if supabase_store.use_supabase(user_id):
+        supabase_store.insert_rows(
+            "audit_logs",
+            [
+                {
+                    "audit_key": f"aud_{uuid.uuid4().hex[:16]}",
+                    "user_id": user_id,
+                    "action": action,
+                    "resource_id": resource_id,
+                    "ip_hash": hash_ip(ip_address),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
+            ],
+        )
+        return
     _init_sqlite()
     entry_id = f"aud_{uuid.uuid4().hex[:16]}"
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -338,6 +535,24 @@ def record_audit_log(
 
 def list_audit_logs(user_id: str, limit: int = 50) -> list[dict[str, Any]]:
     """Return the most recent audit log entries for `user_id`."""
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "audit_logs",
+            user_id,
+            select="audit_key,action,resource_id,ip_hash,created_at",
+            order="created_at.desc",
+            limit=limit,
+        )
+        return [
+            {
+                "id": r.get("audit_key") or "",
+                "action": r.get("action"),
+                "resource_id": r.get("resource_id"),
+                "ip_hash": r.get("ip_hash"),
+                "created_at": r.get("created_at"),
+            }
+            for r in rows
+        ]
     _init_sqlite()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         conn.row_factory = sqlite3.Row

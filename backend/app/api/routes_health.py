@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 
 from app.core.config import Settings, get_settings
 from app.schemas.common import HealthResponse
+from app.services import supabase_store
 from app.services.nlp_models_service import get_nlp_readiness, get_nlp_status
 from app.services.vision_adapter import get_vision_provider
 
@@ -66,6 +67,7 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
         nlp_models=get_nlp_readiness(settings),
         synthetic_demo_mode=settings.synthetic_demo_mode,
         traditional_ocr_used=False,
+        storage_backend="supabase" if supabase_store.supabase_configured(settings) else "sqlite",
     )
 
 

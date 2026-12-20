@@ -43,6 +43,9 @@ class HealthResponse(BaseModel):
     nlp_models: dict[str, str | bool] = Field(default_factory=dict)
     synthetic_demo_mode: bool
     traditional_ocr_used: bool = False
+    # "supabase" = signed-in user data persists in Supabase;
+    # "sqlite" = local/ephemeral only (demo). Never includes keys/URLs.
+    storage_backend: str = "sqlite"
 
 
 class ErrorDetail(BaseModel):

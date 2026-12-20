@@ -1,4 +1,5 @@
-"""User-owned allergy and health-condition profile persistence (SQLite + optional Supabase)."""
+"""User-owned allergy/health profile: Supabase users table for signed-in
+users (service-role key), SQLite for demo guests/local runs."""
 
 from __future__ import annotations
 
@@ -8,11 +9,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import httpx
 from pydantic import BaseModel, Field
 
 from app.core.paths import get_db_path
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
+from app.services import supabase_store
 
 _DB_PATH = get_db_path()
 
@@ -47,30 +48,24 @@ _init_profile_storage()
 
 
 def get_user_profile(user_id: str, settings: Settings | None = None) -> UserHealthProfile:
-    """Fetch user's health profile from SQLite (or Supabase users table when configured)."""
-    if settings and settings.supabase_url:
-        api_key = settings.supabase_service_role_key or settings.supabase_anon_key
-        if api_key:
-            try:
-                url = f"{settings.supabase_url.rstrip('/')}/rest/v1/users"
-                headers = {"apikey": api_key, "Authorization": f"Bearer {api_key}"}
-                params = {
-                    "id": f"eq.{user_id}",
-                    "select": "allergies,pregnant,kidney_issue,liver_issue,age",
-                }
-                with httpx.Client(timeout=2.5) as client:
-                    resp = client.get(url, headers=headers, params=params)
-                if resp.status_code == 200 and isinstance(resp.json(), list) and resp.json():
-                    row = resp.json()[0]
-                    return UserHealthProfile(
-                        allergies=row.get("allergies") or [],
-                        pregnant=bool(row.get("pregnant")),
-                        kidney_issue=bool(row.get("kidney_issue")),
-                        liver_issue=bool(row.get("liver_issue")),
-                        age=row.get("age"),
-                    )
-            except Exception:
-                pass
+    """Fetch user's health profile from Supabase (signed-in) or SQLite (guest)."""
+    settings = settings or get_settings()
+    if supabase_store.use_supabase(user_id, settings):
+        rows = supabase_store.select_rows(
+            "users", user_id,
+            select="allergies,pregnant,kidney_issue,liver_issue,age",
+            limit=1, settings=settings, user_column="id",
+        )
+        if not rows:
+            return UserHealthProfile()
+        row = rows[0]
+        return UserHealthProfile(
+            allergies=row.get("allergies") or [],
+            pregnant=bool(row.get("pregnant")),
+            kidney_issue=bool(row.get("kidney_issue")),
+            liver_issue=bool(row.get("liver_issue")),
+            age=row.get("age"),
+        )
 
     _init_profile_storage()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
@@ -102,7 +97,7 @@ def save_user_profile(
     profile: UserHealthProfile,
     settings: Settings | None = None,
 ) -> UserHealthProfile:
-    """Save user's health profile to SQLite and optionally Supabase users table."""
+    """Save user's health profile to Supabase (signed-in) or SQLite (guest)."""
     cleaned_allergies = list(
         dict.fromkeys(a.strip() for a in profile.allergies if a and a.strip())
     )
@@ -114,6 +109,17 @@ def save_user_profile(
         age=profile.age,
     )
     now_iso = datetime.now(timezone.utc).isoformat()
+    settings = settings or get_settings()
+    if supabase_store.use_supabase(user_id, settings):
+        # Upsert (not PATCH): the public.users row may not exist yet for a
+        # freshly signed-up auth user.
+        supabase_store.upsert_rows(
+            "users",
+            [{"id": user_id, **cleaned.model_dump()}],
+            on_conflict="id",
+            settings=settings,
+        )
+        return cleaned
     _init_profile_storage()
     with sqlite3.connect(_DB_PATH, timeout=10) as conn:
         conn.execute(
@@ -133,21 +139,4 @@ def save_user_profile(
             ),
         )
         conn.commit()
-
-    if settings and settings.supabase_url:
-        api_key = settings.supabase_service_role_key or settings.supabase_anon_key
-        if api_key:
-            try:
-                url = f"{settings.supabase_url.rstrip('/')}/rest/v1/users?id=eq.{user_id}"
-                headers = {
-                    "apikey": api_key,
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                }
-                payload: dict[str, Any] = cleaned.model_dump()
-                with httpx.Client(timeout=2.5) as client:
-                    client.patch(url, headers=headers, json=payload)
-            except Exception:
-                pass
-
     return cleaned

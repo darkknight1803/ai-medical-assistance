@@ -1,4 +1,5 @@
-"""Lab value trend aggregation across stored SQLite analyses and optional Supabase extracted_fields."""
+"""Lab trend aggregation: Supabase extracted_fields for signed-in users,
+SQLite analyses payloads for demo guests (both merged + deduped)."""
 
 from __future__ import annotations
 
@@ -8,10 +9,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import httpx
 
 from app.core.paths import get_db_path
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.services.lab_synonyms import normalize_lab_test_name
 from app.services.storage_service import decrypt_payload_json
 
@@ -87,31 +87,24 @@ def _read_sqlite_points(user_id: str) -> list[tuple[str, dict[str, Any]]]:
 
 
 def _read_supabase_points(user_id: str, settings: Settings | None) -> list[tuple[str, dict[str, Any]]]:
-    """Read extracted_fields from Supabase REST API when configured; fail silently offline."""
-    if settings is None or not settings.supabase_url:
-        return []
-    api_key = settings.supabase_service_role_key or settings.supabase_anon_key
-    if not api_key:
-        return []
+    """Read extracted_fields from Supabase when configured for this user.
 
-    url = f"{settings.supabase_url.rstrip('/')}/rest/v1/extracted_fields"
-    headers = {
-        "apikey": api_key,
-        "Authorization": f"Bearer {api_key}",
-    }
-    params = {
-        "user_id": f"eq.{user_id}",
-        "select": "analysis_id,name,value,unit,ref_low,ref_high,range_status,report_date,created_at",
-    }
+    Columns name/report_date/created_at come from migration 003 (001 lacked
+    them, which made this query fail silently before).
+    """
+    from app.services import supabase_store
+
+    settings = settings or get_settings()
+    if not supabase_store.use_supabase(user_id, settings):
+        return []
     try:
-        with httpx.Client(timeout=3.0) as client:
-            resp = client.get(url, headers=headers, params=params)
-        if resp.status_code != 200:
-            return []
-        rows = resp.json()
-        if not isinstance(rows, list):
-            return []
-    except Exception:
+        rows = supabase_store.select_rows(
+            "extracted_fields",
+            user_id,
+            select="analysis_id,name,value,unit,ref_low,ref_high,range_status,report_date,created_at",
+            settings=settings,
+        )
+    except supabase_store.SupabaseStoreError:
         return []
 
     points: list[tuple[str, dict[str, Any]]] = []

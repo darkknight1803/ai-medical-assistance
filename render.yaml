@@ -1,0 +1,76 @@
+# Render Blueprint — AI Medical Assistance backend (FastAPI, Docker).
+#
+# How to use:
+#   Render dashboard > New > Blueprint > connect the GitHub repo
+#   darkknight1803/ai-medical-assistance. Render reads this file, creates the
+#   web service below, and prompts for every `sync: false` env var.
+#   Free tier note: the service sleeps when idle and its disk is ephemeral —
+#   that is exactly why signed-in user data lives in Supabase, not SQLite.
+#
+# Before first deploy, in Supabase (see backend/migrations/):
+#   1. Create a Supabase project; enable Email auth.
+#   2. Run migrations 001, 002, 003 in the SQL editor (in that order).
+#   3. Copy Project URL + anon key + service_role key into Render env below.
+#      The service_role key is SECRET: backend only, never in the frontend.
+services:
+  - type: web
+    name: ai-medical-assistance-api
+    runtime: docker
+    plan: free
+    region: singapore # closest Render region to India; change if preferred
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # --- runtime / safety (production defaults: no demo guest, no synthetic) ---
+      - key: ENVIRONMENT
+        value: production
+      - key: ALLOW_DEMO_GUEST
+        value: "false"
+      - key: SYNTHETIC_DEMO_MODE
+        value: "false"
+      # PORT is injected by Render; the Dockerfile CMD uses ${PORT:-8000}.
+
+      # --- frontend / CORS: set to the deployed frontend origin ---
+      # e.g. https://ai-medical-app.netlify.app (no trailing slash).
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_EXTRA_ORIGINS
+        sync: false
+
+      # --- Vision AI provider (use a ROTATED key, never one from the old ZIP) ---
+      - key: VISION_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
+
+      # --- Supabase: Auth verification + persistence ---
+      - key: SUPABASE_URL
+        sync: false # https://<project-ref>.supabase.co
+      - key: SUPABASE_ANON_KEY
+        sync: false # publishable/anon key, used to verify user tokens
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false # SECRET service-role key, backend persistence only
+      - key: SUPABASE_STORAGE_BUCKET
+        value: medical-documents
+
+      # --- optional hardening ---
+      # Fernet key (44-char urlsafe base64) encrypting stored analysis
+      # payloads at rest. Generate once and keep it stable, or old rows
+      # become unreadable.
+      - key: ANALYSIS_ENCRYPTION_KEY
+        sync: false
+      - key: AUDIT_IP_SALT
+        sync: false
+      # Web Push (optional; reminders still show in-app without it).
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: PUSH_SUBSCRIPTION_ENCRYPTION_KEY
+        sync: false

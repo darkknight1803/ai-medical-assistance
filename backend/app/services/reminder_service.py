@@ -1,6 +1,12 @@
-"""SQLite persistence, scheduling, in-app notifications, and Web Push delivery."""
+"""Reminder persistence, scheduling, in-app notifications, and Web Push.
+
+Signed-in users (Supabase Auth UUID + SUPABASE_URL/SERVICE_ROLE_KEY set) are
+stored in Supabase (migration 003) so reminders survive Render restarts;
+demo guests keep the local SQLite store. See supabase_store for the contract.
+"""
 
 import asyncio
+import base64
 import hashlib
 import json
 import logging
@@ -16,12 +22,13 @@ from cryptography.fernet import Fernet
 from pywebpush import WebPushException, webpush
 
 from app.core.paths import get_db_path
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.schemas.reminders import (
     NotificationResponse,
     ReminderCreateRequest,
     ReminderResponse,
 )
+from app.services import supabase_store
 from app.services.schedule_parser import parse_schedule
 
 logger = logging.getLogger("ai_medical.reminders")
@@ -163,6 +170,35 @@ def _notification_response(row: sqlite3.Row) -> NotificationResponse:
     )
 
 
+def _reminder_response_dict(row: dict[str, Any]) -> ReminderResponse:
+    """ReminderResponse from a Supabase row (details/schedule are jsonb)."""
+    return ReminderResponse(
+        id=row["id"],
+        category=row["category"],
+        title=row["title"],
+        details=row.get("details") or {},
+        analysis_id=row.get("analysis_id"),
+        next_at=_parse_datetime(row.get("next_at")),
+        repeat=row["repeat"],
+        timezone=row["timezone"],
+        enabled=bool(row["enabled"]),
+        created_at=_parse_datetime(row["created_at"]),
+    )
+
+
+def _notification_response_dict(row: dict[str, Any]) -> NotificationResponse:
+    return NotificationResponse(
+        id=row["id"],
+        category=row["category"],
+        title=row["title"],
+        body=row["body"],
+        reminder_id=row.get("reminder_id"),
+        analysis_id=row.get("analysis_id"),
+        created_at=_parse_datetime(row["created_at"]),
+        read_at=_parse_datetime(row.get("read_at")),
+    )
+
+
 def _next_repeat_at(
     repeat: str,
     timezone_name: str,
@@ -233,13 +269,35 @@ def create_reminders(user_id: str, request: ReminderCreateRequest) -> list[Remin
         else [_build_schedule(request)]
     )
     now = datetime.now(timezone.utc).isoformat()
-    created: list[str] = []
+    entries: list[dict[str, Any]] = []
+    for schedule in schedules:
+        next_at = _calculate_next_at(request, schedule)
+        if next_at is None:
+            raise ValueError("No future reminder time falls within the selected date range.")
+        entries.append(
+            {
+                "id": f"rem_{uuid.uuid4().hex[:16]}",
+                "user_id": user_id,
+                "category": request.category,
+                "title": request.title.strip(),
+                "details": request.details,
+                "analysis_id": request.analysis_id,
+                "schedule": schedule,
+                "next_at": next_at.isoformat(),
+                "repeat": request.repeat,
+                "timezone": request.timezone,
+                "enabled": True,
+                "created_at": now,
+            }
+        )
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.insert_rows("reminders", entries)
+        return sorted(
+            (_reminder_response_dict(r) for r in rows),
+            key=lambda r: r.next_at or datetime.max.replace(tzinfo=timezone.utc),
+        )
     with _connect() as conn:
-        for schedule in schedules:
-            next_at = _calculate_next_at(request, schedule)
-            if next_at is None:
-                raise ValueError("No future reminder time falls within the selected date range.")
-            reminder_id = f"rem_{uuid.uuid4().hex[:16]}"
+        for e in entries:
             conn.execute(
                 """
                 INSERT INTO reminders (
@@ -248,30 +306,27 @@ def create_reminders(user_id: str, request: ReminderCreateRequest) -> list[Remin
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                 """,
                 (
-                    reminder_id,
-                    user_id,
-                    request.category,
-                    request.title.strip(),
-                    json.dumps(request.details, ensure_ascii=False),
-                    request.analysis_id,
-                    json.dumps(schedule),
-                    next_at.isoformat(),
-                    request.repeat,
-                    request.timezone,
-                    now,
+                    e["id"], user_id, e["category"], e["title"],
+                    json.dumps(e["details"], ensure_ascii=False), e["analysis_id"],
+                    json.dumps(e["schedule"]), e["next_at"], e["repeat"],
+                    e["timezone"], now,
                 ),
             )
-            created.append(reminder_id)
         conn.commit()
-        placeholders = ",".join("?" for _ in created)
+        placeholders = ",".join("?" for _ in entries)
         rows = conn.execute(
             f"SELECT * FROM reminders WHERE id IN ({placeholders}) ORDER BY next_at",
-            created,
+            [e["id"] for e in entries],
         ).fetchall()
     return [_reminder_response(row) for row in rows]
 
 
 def list_reminders(user_id: str) -> list[ReminderResponse]:
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "reminders", user_id, order="enabled.desc,next_at.asc"
+        )
+        return [_reminder_response_dict(r) for r in rows]
     with _connect() as conn:
         rows = conn.execute(
             "SELECT * FROM reminders WHERE user_id = ? ORDER BY enabled DESC, next_at",
@@ -346,8 +401,8 @@ def create_reminders_from_schedule(
     }
 
     now = datetime.now(timezone.utc).isoformat()
-    created: list[str] = []
-    with _connect() as conn:
+    entries: list[dict[str, Any]] = []
+    if True:
         for schedule_time in times:
             next_at = _next_repeat_at(
                 repeat,
@@ -381,7 +436,32 @@ def create_reminders_from_schedule(
                 "lead_minutes": 0,
                 "parsed_schedule": schedule,
             }
-            reminder_id = f"rem_{uuid.uuid4().hex[:16]}"
+            entries.append(
+                {
+                    "id": f"rem_{uuid.uuid4().hex[:16]}",
+                    "user_id": user_id,
+                    "category": "medicine",
+                    "title": title,
+                    "details": details,
+                    "analysis_id": analysis_id,
+                    "schedule": schedule_payload,
+                    "next_at": next_at.isoformat(),
+                    "repeat": repeat,
+                    "timezone": timezone_name,
+                    "enabled": True,
+                    "created_at": now,
+                }
+            )
+    if not entries:
+        return []
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.insert_rows("reminders", entries)
+        return sorted(
+            (_reminder_response_dict(r) for r in rows),
+            key=lambda r: r.next_at or datetime.max.replace(tzinfo=timezone.utc),
+        )
+    with _connect() as conn:
+        for e in entries:
             conn.execute(
                 """
                 INSERT INTO reminders (
@@ -390,31 +470,36 @@ def create_reminders_from_schedule(
                 ) VALUES (?, ?, 'medicine', ?, ?, ?, ?, ?, ?, ?, 1, ?)
                 """,
                 (
-                    reminder_id,
-                    user_id,
-                    title,
-                    json.dumps(details, ensure_ascii=False),
-                    analysis_id,
-                    json.dumps(schedule_payload),
-                    next_at.isoformat(),
-                    repeat,
-                    timezone_name,
-                    now,
+                    e["id"], user_id, title,
+                    json.dumps(details, ensure_ascii=False), analysis_id,
+                    json.dumps(e["schedule"]), e["next_at"], repeat,
+                    timezone_name, now,
                 ),
             )
-            created.append(reminder_id)
         conn.commit()
-        if not created:
-            return []
-        placeholders = ",".join("?" for _ in created)
+        placeholders = ",".join("?" for _ in entries)
         rows = conn.execute(
             f"SELECT * FROM reminders WHERE id IN ({placeholders}) ORDER BY next_at",
-            created,
+            [e["id"] for e in entries],
         ).fetchall()
     return [_reminder_response(row) for row in rows]
 
 
 def set_reminder_enabled(user_id: str, reminder_id: str, enabled: bool) -> bool:
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "reminders", user_id, select="next_at",
+            filters={"id": f"eq.{reminder_id}"}, limit=1,
+        )
+        if not rows:
+            return False
+        if enabled and rows[0].get("next_at") is None:
+            raise ValueError("A completed reminder cannot be re-enabled.")
+        updated = supabase_store.update_rows(
+            "reminders", user_id, {"enabled": enabled},
+            filters={"id": f"eq.{reminder_id}"},
+        )
+        return len(updated) == 1
     with _connect() as conn:
         row = conn.execute(
             "SELECT next_at FROM reminders WHERE id = ? AND user_id = ?",
@@ -433,6 +518,12 @@ def set_reminder_enabled(user_id: str, reminder_id: str, enabled: bool) -> bool:
 
 
 def delete_reminder(user_id: str, reminder_id: str) -> bool:
+    if supabase_store.use_supabase(user_id):
+        return len(
+            supabase_store.delete_rows(
+                "reminders", user_id, filters={"id": f"eq.{reminder_id}"}
+            )
+        ) == 1
     with _connect() as conn:
         cursor = conn.execute(
             "DELETE FROM reminders WHERE id = ? AND user_id = ?",
@@ -450,8 +541,9 @@ def _insert_notification(
     body: str,
     reminder_id: str | None = None,
     analysis_id: str | None = None,
+    notification_id: str | None = None,
 ) -> str:
-    notification_id = f"ntf_{uuid.uuid4().hex[:16]}"
+    notification_id = notification_id or f"ntf_{uuid.uuid4().hex[:16]}"
     conn.execute(
         """
         INSERT INTO notifications (
@@ -472,16 +564,47 @@ def _insert_notification(
     return notification_id
 
 
-def create_analysis_notification(user_id: str, analysis_id: str) -> None:
+def _create_notification(
+    user_id: str,
+    category: str,
+    title: str,
+    body: str,
+    reminder_id: str | None = None,
+    analysis_id: str | None = None,
+) -> dict[str, Any]:
+    """Insert a notification in Supabase (signed-in) or SQLite (guest)."""
+    entry = {
+        "id": f"ntf_{uuid.uuid4().hex[:16]}",
+        "user_id": user_id,
+        "category": category,
+        "title": title[:180],
+        "body": body[:1000],
+        "reminder_id": reminder_id,
+        "analysis_id": analysis_id,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "read_at": None,
+    }
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.insert_rows("notifications", [entry])
+        return rows[0] if rows else entry
     with _connect() as conn:
         _insert_notification(
-            conn,
-            user_id,
-            "analysis",
-            "Medical document analysis complete",
-            "Your document analysis is ready to review.",
-            analysis_id=analysis_id,
+            conn, user_id, category, title, body,
+            reminder_id=reminder_id, analysis_id=analysis_id,
+            notification_id=entry["id"],
         )
+        conn.commit()
+    return entry
+
+
+def create_analysis_notification(user_id: str, analysis_id: str) -> None:
+    _create_notification(
+        user_id,
+        "analysis",
+        "Medical document analysis complete",
+        "Your document analysis is ready to review.",
+        analysis_id=analysis_id,
+    )
 
 
 def list_notifications(
@@ -489,6 +612,13 @@ def list_notifications(
     category: str | None = None,
     limit: int = 100,
 ) -> list[NotificationResponse]:
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "notifications", user_id,
+            filters={"category": f"eq.{category}"} if category else None,
+            order="created_at.desc", limit=limit,
+        )
+        return [_notification_response_dict(r) for r in rows]
     with _connect() as conn:
         if category:
             rows = conn.execute(
@@ -508,6 +638,12 @@ def list_notifications(
 
 
 def unread_notification_count(user_id: str) -> int:
+    if supabase_store.use_supabase(user_id):
+        rows = supabase_store.select_rows(
+            "notifications", user_id, select="id",
+            filters={"read_at": "is.null"},
+        )
+        return len(rows)
     with _connect() as conn:
         row = conn.execute(
             "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL",
@@ -518,6 +654,15 @@ def unread_notification_count(user_id: str) -> int:
 
 def mark_notification_read(user_id: str, notification_id: str | None = None) -> int:
     now = datetime.now(timezone.utc).isoformat()
+    if supabase_store.use_supabase(user_id):
+        filters = {"read_at": "is.null"}
+        if notification_id:
+            filters["id"] = f"eq.{notification_id}"
+        return len(
+            supabase_store.update_rows(
+                "notifications", user_id, {"read_at": now}, filters=filters
+            )
+        )
     with _connect() as conn:
         if notification_id:
             cursor = conn.execute(
@@ -534,6 +679,12 @@ def mark_notification_read(user_id: str, notification_id: str | None = None) -> 
 
 
 def delete_notification(user_id: str, notification_id: str) -> bool:
+    if supabase_store.use_supabase(user_id):
+        return len(
+            supabase_store.delete_rows(
+                "notifications", user_id, filters={"id": f"eq.{notification_id}"}
+            )
+        ) == 1
     with _connect() as conn:
         cursor = conn.execute(
             "DELETE FROM notifications WHERE id = ? AND user_id = ?",
@@ -566,6 +717,23 @@ def save_push_subscription(
     cipher = _fernet(settings)
     encrypted = cipher.encrypt(json.dumps(subscription).encode("utf-8"))
     endpoint_hash = hashlib.sha256(endpoint.encode("utf-8")).hexdigest()
+    if supabase_store.use_supabase(user_id, settings):
+        supabase_store.upsert_rows(
+            "push_subscriptions",
+            [
+                {
+                    "id": f"push_{uuid.uuid4().hex[:16]}",
+                    "user_id": user_id,
+                    "endpoint_hash": endpoint_hash,
+                    # Fernet token bytes as base64 text (jsonb/text-safe).
+                    "payload_encrypted": base64.b64encode(encrypted).decode("ascii"),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
+            ],
+            on_conflict="user_id,endpoint_hash",
+            settings=settings,
+        )
+        return
     with _connect() as conn:
         conn.execute(
             """
@@ -587,6 +755,8 @@ def save_push_subscription(
 
 
 def remove_push_subscriptions(user_id: str) -> int:
+    if supabase_store.use_supabase(user_id):
+        return len(supabase_store.delete_rows("push_subscriptions", user_id))
     with _connect() as conn:
         cursor = conn.execute("DELETE FROM push_subscriptions WHERE user_id = ?", (user_id,))
         conn.commit()
@@ -604,11 +774,39 @@ async def _send_push_to_user(
         and settings.push_subscription_encryption_key
     ):
         return
-    with _connect() as conn:
-        rows = conn.execute(
-            "SELECT id, payload_encrypted FROM push_subscriptions WHERE user_id = ?",
-            (user_id,),
-        ).fetchall()
+    use_supa = supabase_store.use_supabase(user_id, settings)
+    if use_supa:
+        raw_rows = supabase_store.select_rows(
+            "push_subscriptions", user_id,
+            select="id,payload_encrypted", settings=settings,
+        )
+        rows = [
+            {
+                "id": r["id"],
+                "payload_encrypted": base64.b64decode(r["payload_encrypted"]),
+            }
+            for r in raw_rows
+        ]
+    else:
+        with _connect() as conn:
+            rows = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT id, payload_encrypted FROM push_subscriptions WHERE user_id = ?",
+                    (user_id,),
+                ).fetchall()
+            ]
+
+    def _drop_subscription(sub_id: str) -> None:
+        if use_supa:
+            supabase_store.delete_rows(
+                "push_subscriptions", user_id,
+                filters={"id": f"eq.{sub_id}"}, settings=settings,
+            )
+        else:
+            with _connect() as conn:
+                conn.execute("DELETE FROM push_subscriptions WHERE id = ?", (sub_id,))
+                conn.commit()
     cipher = _fernet(settings)
     payload = json.dumps(
         {
@@ -626,9 +824,7 @@ async def _send_push_to_user(
 
         if not is_allowed_push_endpoint(subscription.get("endpoint")):
             logger.warning("Dropping push subscription with disallowed endpoint host.")
-            with _connect() as conn:
-                conn.execute("DELETE FROM push_subscriptions WHERE id = ?", (row["id"],))
-                conn.commit()
+            _drop_subscription(row["id"])
             continue
 
         def send_one() -> None:
@@ -645,9 +841,7 @@ async def _send_push_to_user(
             response = getattr(exc, "response", None)
             status_code = getattr(response, "status_code", None)
             if status_code in (404, 410):
-                with _connect() as conn:
-                    conn.execute("DELETE FROM push_subscriptions WHERE id = ?", (row["id"],))
-                    conn.commit()
+                _drop_subscription(row["id"])
             else:
                 logger.warning("Web Push delivery failed with status %s.", status_code)
         except Exception as exc:
@@ -657,6 +851,48 @@ async def _send_push_to_user(
 async def process_due_reminders(settings: Settings) -> int:
     now = datetime.now(timezone.utc)
     notifications: list[tuple[str, NotificationResponse]] = []
+    if supabase_store.supabase_configured(settings):
+        due = supabase_store.select_all_rows(
+            "reminders",
+            filters={"enabled": "eq.true", "next_at": "not.is.null"},
+            settings=settings,
+        )
+        for row in due:
+            due_at = _parse_datetime(row.get("next_at"))
+            if not due_at or due_at > now:
+                continue
+            details = row.get("details") or {}
+            entry = _create_notification(
+                row["user_id"],
+                row["category"],
+                row["title"],
+                str(details.get("notification_body") or details.get("dosage") or "Reminder due now."),
+                reminder_id=row["id"],
+                analysis_id=row.get("analysis_id"),
+            )
+            schedule = row.get("schedule") or {}
+            if row["repeat"] == "once":
+                next_at, enabled = None, False
+            else:
+                next_at = _next_repeat_at(
+                    row["repeat"], row["timezone"],
+                    schedule["start_date"], schedule["end_date"],
+                    schedule["schedule_time"], schedule["selected_days"],
+                    after=now,
+                )
+                enabled = next_at is not None
+            supabase_store.update_rows(
+                "reminders", row["user_id"],
+                {
+                    "next_at": next_at.isoformat() if next_at else None,
+                    "enabled": enabled,
+                },
+                filters={"id": f"eq.{row['id']}"},
+                settings=settings,
+            )
+            notifications.append(
+                (row["user_id"], _notification_response_dict(entry))
+            )
     with _connect() as conn:
         due_rows = conn.execute(
             "SELECT * FROM reminders WHERE enabled = 1 AND next_at IS NOT NULL"
@@ -705,7 +941,7 @@ async def process_due_reminders(settings: Settings) -> int:
 
 
 async def reminder_scheduler(settings: Settings) -> None:
-    """Run the in-process SQLite scheduler; errors are logged and retried on the next tick."""
+    """Run the in-process reminder scheduler (Supabase + SQLite guests); retry on error."""
     init_reminder_storage()
     while True:
         try:
