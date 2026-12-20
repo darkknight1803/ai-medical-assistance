@@ -432,14 +432,21 @@ export function DetailedReportView({
  */
 export function GuidesView({ onUseDocumentType }) {
   const [category, setCategory] = useState("All");
+  const [guideSearch, setGuideSearch] = useState("");
   const [favorites, setFavorites] = useState(["cbc", "rx-standard"]);
 
   const categories = ["All", "Lab Reports", "Prescriptions", "Clinical", "Imaging"];
 
-  const filtered =
-    category === "All"
-      ? GUIDE_TEMPLATES
-      : GUIDE_TEMPLATES.filter((t) => t.category === category);
+  const filtered = GUIDE_TEMPLATES.filter((t) => {
+    const inCategory = category === "All" || t.category === category;
+    const q = guideSearch.trim().toLowerCase();
+    const inSearch =
+      !q ||
+      t.title.toLowerCase().includes(q) ||
+      t.desc.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q);
+    return inCategory && inSearch;
+  });
 
   const toggleFav = (id) => {
     setFavorites((prev) =>
@@ -463,6 +470,14 @@ export function GuidesView({ onUseDocumentType }) {
           </p>
         </div>
 
+        <input
+          type="search"
+          value={guideSearch}
+          onChange={(e) => setGuideSearch(e.target.value)}
+          placeholder="Search guides, e.g. Thyroid"
+          aria-label="Search guides"
+          style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid var(--border)", background: "var(--bg-card)", color: "var(--text-primary)", minWidth: 220 }}
+        />
         <div className="filter-pills-row">
           {categories.map((cat) => (
             <button
@@ -718,6 +733,11 @@ export function SafetyHelpView() {
         <p>
           If information is unclear or uncertain, it should be verified with a
           qualified healthcare professional.
+        </p>
+        <p>
+          <strong>Emergency:</strong> In an emergency, do not wait for this
+          app — call <a href="tel:112">112</a> or your local emergency number
+          immediately.
         </p>
       </div>
 
