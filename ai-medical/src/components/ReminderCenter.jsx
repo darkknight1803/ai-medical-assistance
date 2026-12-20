@@ -615,7 +615,7 @@ export default function ReminderCenter({
         <div className="reminder-toolbar">
           <label>
             <span className="field-label">{uiStrings.categoryLabel}</span>
-            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
+            <select className="reminder-category-select" value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
               <option value="all">{uiStrings.allNotifications}</option>
               <option value="medicine">{uiStrings.medicine}</option>
               <option value="appointment">{uiStrings.appointments}</option>
@@ -882,7 +882,7 @@ export default function ReminderCenter({
       <section className="clay-card reminder-card">
         <div className="card-header-row"><div className="card-title-group"><Plus size={19} color="var(--emerald)" /><h3>{uiStrings.addAppointmentTest}</h3></div></div>
         <form className="reminder-form" onSubmit={createManualReminder}>
-          <label><span>{uiStrings.reminderType}</span><select value={manualKind} onChange={(e) => setManualKind(e.target.value)}><option value="appointment">{uiStrings.appointment}</option><option value="medical_test">{uiStrings.medicalTest}</option></select></label>
+          <label><span>{uiStrings.reminderType}</span><select className="reminder-type-select" value={manualKind} onChange={(e) => setManualKind(e.target.value)}><option value="appointment">{uiStrings.appointment}</option><option value="medical_test">{uiStrings.medicalTest}</option></select></label>
           <div className="reminder-form-grid reminder-manual-form-grid">
             <label><span>{manualKind === "appointment" ? uiStrings.doctorAppointment : uiStrings.testName}</span><input required value={manualForm.title} onChange={(e) => setManualForm((form) => ({ ...form, title: e.target.value }))} /></label>
             <label><span>{manualKind === "appointment" ? uiStrings.clinicHospital : uiStrings.locationOptional}</span><input value={manualForm.location} onChange={(e) => setManualForm((form) => ({ ...form, location: e.target.value }))} /></label>

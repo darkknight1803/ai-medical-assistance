@@ -4762,4 +4762,14 @@ body {
     width: min(270px, calc(100vw - 32px));
   }
 }
+/* Slightly larger category + reminder-type dropdowns only */
+.reminder-toolbar select.reminder-category-select,
+.reminder-form select.reminder-type-select {
+  min-height: 46px;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+.reminder-toolbar select.reminder-category-select {
+  min-width: 190px;
+}
 
