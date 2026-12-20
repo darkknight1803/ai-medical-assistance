@@ -1,0 +1,29 @@
+# Auto-configuration when Netlify Base directory is set to "ai-medical"
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # VITE_API_URL is intentionally NOT hard-coded here.
+  # Krish: set VITE_API_URL in Netlify env (Site settings -> Environment
+  # variables) AFTER confirming which Render backend is the real one
+  # (the old code pointed at an "iygt" service while this file pointed at a
+  # "7kqn" service). This comment is the single documented place for that
+  # decision; do not commit the URL back into the repo.
+  # Also set there (values only in Netlify, never in git):
+  #   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+  # Without VITE_API_URL the deployed app shows a configuration error and
+  # disables analysis instead of guessing a backend.
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"

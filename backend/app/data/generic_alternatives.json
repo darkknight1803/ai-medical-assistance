@@ -1,0 +1,160 @@
+{
+  "compositions": {
+    "Rabeprazole + Domperidone": {
+      "generics": ["Rabeprazole + Domperidone"],
+      "approx_price_note": "Approximate & unverified: generic capsule strips typically range around ₹30–₹90 depending on manufacturer and pack size."
+    },
+    "Pantoprazole + Domperidone": {
+      "generics": ["Pantoprazole + Domperidone"],
+      "approx_price_note": "Approximate & unverified: generic capsule strips typically range around ₹25–₹85 depending on manufacturer and pack size."
+    },
+    "Omeprazole + Domperidone": {
+      "generics": ["Omeprazole + Domperidone"],
+      "approx_price_note": "Approximate & unverified: generic capsule strips typically range around ₹20–₹70 depending on manufacturer and pack size."
+    },
+    "Omeprazole": {
+      "generics": ["Omeprazole"],
+      "approx_price_note": "Approximate & unverified: generic capsule strips typically range around ₹15–₹50 depending on manufacturer and pack size."
+    },
+    "Pantoprazole 40 mg": {
+      "generics": ["Pantoprazole"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹20–₹70 depending on manufacturer and pack size."
+    },
+    "Esomeprazole": {
+      "generics": ["Esomeprazole"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹30–₹95 depending on manufacturer and pack size."
+    },
+    "Paracetamol": {
+      "generics": ["Paracetamol (Acetaminophen)"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹10–₹30 depending on manufacturer and pack size."
+    },
+    "Paracetamol 650 mg": {
+      "generics": ["Paracetamol 650 mg (Acetaminophen)"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹15–₹40 depending on manufacturer and pack size."
+    },
+    "Acetaminophen / Paracetamol": {
+      "generics": ["Paracetamol (Acetaminophen)"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹10–₹30 depending on manufacturer and pack size."
+    },
+    "Ibuprofen": {
+      "generics": ["Ibuprofen"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹12–₹40 depending on manufacturer and pack size."
+    },
+    "Ibuprofen + Paracetamol": {
+      "generics": ["Ibuprofen + Paracetamol"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹15–₹45 depending on manufacturer and pack size."
+    },
+    "Aceclofenac + Paracetamol": {
+      "generics": ["Aceclofenac + Paracetamol"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹25–₹75 depending on manufacturer and pack size."
+    },
+    "Aceclofenac + Paracetamol + Serratiopeptidase": {
+      "generics": ["Aceclofenac + Paracetamol + Serratiopeptidase"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹40–₹110 depending on manufacturer and pack size."
+    },
+    "Diclofenac": {
+      "generics": ["Diclofenac Sodium"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹15–₹45 depending on manufacturer and pack size."
+    },
+    "Amoxicillin": {
+      "generics": ["Amoxicillin"],
+      "approx_price_note": "Approximate & unverified: generic capsule strips typically range around ₹30–₹85 depending on manufacturer and pack size."
+    },
+    "Amoxicillin 500 mg": {
+      "generics": ["Amoxicillin 500 mg"],
+      "approx_price_note": "Approximate & unverified: generic capsule strips typically range around ₹35–₹95 depending on manufacturer and pack size."
+    },
+    "Amoxicillin + Clavulanic Acid": {
+      "generics": ["Amoxicillin + Clavulanate Potassium"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹70–₹180 depending on manufacturer and pack size."
+    },
+    "Azithromycin": {
+      "generics": ["Azithromycin"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹45–₹120 depending on manufacturer and pack size."
+    },
+    "Cefixime": {
+      "generics": ["Cefixime"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹55–₹140 depending on manufacturer and pack size."
+    },
+    "Cefuroxime Axetil": {
+      "generics": ["Cefuroxime Axetil"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹120–₹280 depending on manufacturer and pack size."
+    },
+    "Ciprofloxacin": {
+      "generics": ["Ciprofloxacin"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹20–₹60 depending on manufacturer and pack size."
+    },
+    "Ofloxacin": {
+      "generics": ["Ofloxacin"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹25–₹75 depending on manufacturer and pack size."
+    },
+    "Metronidazole": {
+      "generics": ["Metronidazole"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹12–₹35 depending on manufacturer and pack size."
+    },
+    "Doxycycline": {
+      "generics": ["Doxycycline"],
+      "approx_price_note": "Approximate & unverified: generic capsule strips typically range around ₹20–₹60 depending on manufacturer and pack size."
+    },
+    "Cetirizine": {
+      "generics": ["Cetirizine Hydrochloride"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹10–₹30 depending on manufacturer and pack size."
+    },
+    "Levocetirizine": {
+      "generics": ["Levocetirizine Hydrochloride"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹15–₹45 depending on manufacturer and pack size."
+    },
+    "Montelukast + Levocetirizine": {
+      "generics": ["Montelukast + Levocetirizine"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹45–₹130 depending on manufacturer and pack size."
+    },
+    "Fexofenadine": {
+      "generics": ["Fexofenadine Hydrochloride"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹50–₹140 depending on manufacturer and pack size."
+    },
+    "Atorvastatin": {
+      "generics": ["Atorvastatin"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹25–₹80 depending on manufacturer and pack size."
+    },
+    "Rosuvastatin": {
+      "generics": ["Rosuvastatin"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹35–₹110 depending on manufacturer and pack size."
+    },
+    "Telmisartan": {
+      "generics": ["Telmisartan"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹30–₹95 depending on manufacturer and pack size."
+    },
+    "Amlodipine 5 mg": {
+      "generics": ["Amlodipine Besylate 5 mg"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹12–₹40 depending on manufacturer and pack size."
+    },
+    "Metformin Hydrochloride": {
+      "generics": ["Metformin Hydrochloride"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹15–₹45 depending on manufacturer and pack size."
+    },
+    "Metformin + Glimepiride": {
+      "generics": ["Metformin + Glimepiride"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹35–₹100 depending on manufacturer and pack size."
+    },
+    "Levothyroxine": {
+      "generics": ["Levothyroxine Sodium"],
+      "approx_price_note": "Approximate & unverified: generic tablet bottles/strips typically range around ₹40–₹120 depending on strength and pack size."
+    },
+    "Ondansetron": {
+      "generics": ["Ondansetron"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹20–₹60 depending on manufacturer and pack size."
+    },
+    "Domperidone": {
+      "generics": ["Domperidone"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹15–₹45 depending on manufacturer and pack size."
+    },
+    "Aspirin 75 mg": {
+      "generics": ["Aspirin (Acetylsalicylic Acid) 75 mg"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹8–₹25 depending on manufacturer and pack size."
+    },
+    "Clopidogrel 75 mg": {
+      "generics": ["Clopidogrel 75 mg"],
+      "approx_price_note": "Approximate & unverified: generic tablet strips typically range around ₹30–₹90 depending on manufacturer and pack size."
+    }
+  }
+}

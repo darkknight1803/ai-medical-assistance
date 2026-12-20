@@ -1,0 +1,14 @@
+{
+  "source": "general reference, labs may differ",
+  "thresholds": {
+    "Potassium": { "low": 2.5, "high": 6.0, "unit": "mmol/L" },
+    "Sodium": { "low": 120.0, "high": 160.0, "unit": "mmol/L" },
+    "Fasting Glucose": { "low": 45.0, "high": 400.0, "unit": "mg/dL" },
+    "Random Blood Sugar": { "low": 45.0, "high": 450.0, "unit": "mg/dL" },
+    "Hemoglobin": { "low": 7.0, "high": 20.0, "unit": "g/dL" },
+    "Platelet Count": { "low": 20000.0, "high": 1000000.0, "unit": "/uL" },
+    "Serum Creatinine": { "low": null, "high": 4.0, "unit": "mg/dL" },
+    "WBC Count": { "low": 1500.0, "high": 35000.0, "unit": "cells/uL" },
+    "Calcium": { "low": 6.5, "high": 13.0, "unit": "mg/dL" }
+  }
+}

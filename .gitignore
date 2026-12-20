@@ -1,0 +1,34 @@
+# Secrets — never commit or zip-share these (only .env.example templates)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# Dependencies / build output (recreate with npm ci / pip install)
+node_modules/
+.venv/
+venv/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+__MACOSX/
+
+# Local data — medical documents/analyses must never be shared in a ZIP
+*.sqlite3
+*.db
+*.sqlite
+data_store/
+uploads/
+backend/datasets/synthetic/generated*/
+backend/evaluation/results/
+logs/
+*.log
+.DS_Store

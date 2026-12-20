@@ -1,0 +1,6 @@
+# Optional local PyTorch + Hugging Face Transformers runtime for BioBERT, BioGPT, and BART-MNLI.
+# Install these only if setting USE_LOCAL_NLP_MODELS=true instead of using the lightweight HF Inference API.
+transformers>=4.46.0
+torch>=2.4.0
+sentencepiece>=0.2.0
+sacremoses>=0.1.1

@@ -1,0 +1,260 @@
+{
+  "pairs": [
+    {
+      "drug_a": "warfarin",
+      "drug_b": "aspirin",
+      "aliases_a": ["warfarin", "coumadin"],
+      "aliases_b": ["aspirin", "ecosprin", "acetylsalicylic acid"],
+      "severity": "high",
+      "description": "Combining warfarin and aspirin increases the risk of serious gastrointestinal and internal bleeding. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "sildenafil",
+      "drug_b": "nitrates",
+      "aliases_a": ["sildenafil", "tadalafil", "vardenafil", "viagra", "cialis"],
+      "aliases_b": ["nitroglycerin", "isosorbide", "nitrate", "nitrates", "sorbitrate"],
+      "severity": "high",
+      "description": "Taking PDE5 inhibitors such as sildenafil with nitrates can cause a dangerous drop in blood pressure. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "clarithromycin",
+      "drug_b": "statins",
+      "aliases_a": ["clarithromycin", "erythromycin"],
+      "aliases_b": ["atorvastatin", "simvastatin", "lovastatin", "rosuvastatin", "atorva", "rosuvas"],
+      "severity": "high",
+      "description": "Macrolide antibiotics like clarithromycin can raise blood levels of certain statins and increase muscle toxicity risk. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "nsaid",
+      "drug_b": "ace_inhibitor",
+      "aliases_a": ["ibuprofen", "diclofenac", "aceclofenac", "naproxen", "mefenamic acid", "ketorolac", "brufen", "voveran", "zerodol", "combiflam"],
+      "aliases_b": ["lisinopril", "enalapril", "ramipril", "captopril", "perindopril"],
+      "severity": "moderate",
+      "description": "NSAIDs may reduce the blood-pressure-lowering effect of ACE inhibitors and increase kidney strain. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "nsaid",
+      "drug_b": "warfarin",
+      "aliases_a": ["ibuprofen", "diclofenac", "aceclofenac", "naproxen", "mefenamic acid", "brufen", "voveran", "zerodol"],
+      "aliases_b": ["warfarin", "coumadin"],
+      "severity": "high",
+      "description": "NSAIDs combined with warfarin significantly increase the risk of gastrointestinal bleeding. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "clopidogrel",
+      "drug_b": "omeprazole",
+      "aliases_a": ["clopidogrel", "clopitab"],
+      "aliases_b": ["omeprazole", "esomeprazole", "omez"],
+      "severity": "moderate",
+      "description": "Omeprazole and esomeprazole may reduce the antiplatelet activation of clopidogrel. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "aspirin",
+      "drug_b": "clopidogrel",
+      "aliases_a": ["aspirin", "ecosprin"],
+      "aliases_b": ["clopidogrel", "clopitab"],
+      "severity": "moderate",
+      "description": "Dual antiplatelet therapy increases bleeding risk and requires close clinical monitoring. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "fluconazole",
+      "drug_b": "warfarin",
+      "aliases_a": ["fluconazole", "ketoconazole", "itraconazole"],
+      "aliases_b": ["warfarin", "coumadin"],
+      "severity": "high",
+      "description": "Azole antifungals inhibit warfarin metabolism and can markedly elevate bleeding risk. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "metronidazole",
+      "drug_b": "warfarin",
+      "aliases_a": ["metronidazole", "metrogyl"],
+      "aliases_b": ["warfarin", "coumadin"],
+      "severity": "high",
+      "description": "Metronidazole can potentiate the anticoagulant effect of warfarin and raise bleeding risk. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "ciprofloxacin",
+      "drug_b": "warfarin",
+      "aliases_a": ["ciprofloxacin", "ofloxacin", "ciplox", "oflox"],
+      "aliases_b": ["warfarin", "coumadin"],
+      "severity": "moderate",
+      "description": "Fluoroquinolone antibiotics may enhance warfarin's blood-thinning effect. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "ciprofloxacin",
+      "drug_b": "theophylline",
+      "aliases_a": ["ciprofloxacin", "ciplox"],
+      "aliases_b": ["theophylline", "etofylline", "deriphyllin"],
+      "severity": "high",
+      "description": "Ciprofloxacin can increase theophylline levels, raising the risk of nausea, palpitations, or seizures. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "amiodarone",
+      "drug_b": "simvastatin",
+      "aliases_a": ["amiodarone"],
+      "aliases_b": ["simvastatin", "atorvastatin", "atorva"],
+      "severity": "high",
+      "description": "Amiodarone can increase statin exposure and the risk of myopathy or rhabdomyolysis. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "amiodarone",
+      "drug_b": "digoxin",
+      "aliases_a": ["amiodarone"],
+      "aliases_b": ["digoxin"],
+      "severity": "high",
+      "description": "Amiodarone can double digoxin levels and increase the risk of digoxin toxicity. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "clarithromycin",
+      "drug_b": "digoxin",
+      "aliases_a": ["clarithromycin", "azithromycin", "erythromycin", "azithral", "azee"],
+      "aliases_b": ["digoxin"],
+      "severity": "high",
+      "description": "Macrolide antibiotics can increase blood levels of digoxin and cause toxicity. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "spironolactone",
+      "drug_b": "ace_inhibitor",
+      "aliases_a": ["spironolactone"],
+      "aliases_b": ["lisinopril", "enalapril", "ramipril", "telmisartan", "losartan", "telma"],
+      "severity": "high",
+      "description": "Combining potassium-sparing diuretics with ACE inhibitors or ARBs increases the risk of hyperkalemia (high potassium). Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "spironolactone",
+      "drug_b": "potassium",
+      "aliases_a": ["spironolactone"],
+      "aliases_b": ["potassium", "potassium chloride"],
+      "severity": "high",
+      "description": "Taking potassium supplements with spironolactone can cause dangerously high blood potassium levels. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "lithium",
+      "drug_b": "nsaid",
+      "aliases_a": ["lithium"],
+      "aliases_b": ["ibuprofen", "diclofenac", "naproxen", "aceclofenac", "brufen", "voveran", "zerodol"],
+      "severity": "high",
+      "description": "NSAIDs reduce kidney clearance of lithium and can lead to lithium toxicity. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "methotrexate",
+      "drug_b": "nsaid",
+      "aliases_a": ["methotrexate"],
+      "aliases_b": ["ibuprofen", "diclofenac", "naproxen", "aspirin", "aceclofenac"],
+      "severity": "high",
+      "description": "NSAIDs can decrease methotrexate elimination and increase bone marrow and organ toxicity. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "ssri",
+      "drug_b": "tramadol",
+      "aliases_a": ["fluoxetine", "sertraline", "escitalopram", "paroxetine", "citalopram"],
+      "aliases_b": ["tramadol", "ultracet"],
+      "severity": "high",
+      "description": "Combining SSRIs with tramadol increases the risk of serotonin syndrome and seizures. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "ssri",
+      "drug_b": "nsaid",
+      "aliases_a": ["fluoxetine", "sertraline", "escitalopram", "paroxetine", "citalopram"],
+      "aliases_b": ["ibuprofen", "diclofenac", "naproxen", "aspirin", "aceclofenac"],
+      "severity": "moderate",
+      "description": "SSRIs combined with NSAIDs increase the risk of upper gastrointestinal bleeding. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "verapamil",
+      "drug_b": "beta_blocker",
+      "aliases_a": ["verapamil", "diltiazem"],
+      "aliases_b": ["atenolol", "metoprolol", "bisoprolol", "propranolol", "concor", "amlopress at"],
+      "severity": "high",
+      "description": "Combining non-dihydropyridine calcium channel blockers with beta-blockers can cause slow heart rate and heart block. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "amlodipine",
+      "drug_b": "simvastatin",
+      "aliases_a": ["amlodipine", "stamlo", "telma am", "amlopress at"],
+      "aliases_b": ["simvastatin"],
+      "severity": "moderate",
+      "description": "Amlodipine increases simvastatin blood levels, which can raise the risk of muscle side effects. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "benzodiazepine",
+      "drug_b": "opioid",
+      "aliases_a": ["alprazolam", "diazepam", "lorazepam", "clonazepam"],
+      "aliases_b": ["tramadol", "codeine", "morphine", "oxycodone", "ultracet"],
+      "severity": "high",
+      "description": "Combining benzodiazepines with opioids increases the risk of severe drowsiness and slowed breathing. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "corticosteroid",
+      "drug_b": "nsaid",
+      "aliases_a": ["prednisolone", "deflazacort", "dexamethasone", "methylprednisolone", "wysolone"],
+      "aliases_b": ["ibuprofen", "diclofenac", "naproxen", "aceclofenac", "aspirin", "brufen", "voveran", "zerodol"],
+      "severity": "moderate",
+      "description": "Taking corticosteroids together with NSAIDs increases the risk of stomach irritation and ulcers. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "azithromycin",
+      "drug_b": "amiodarone",
+      "aliases_a": ["azithromycin", "azithral", "azee", "clarithromycin", "levofloxacin", "ciprofloxacin"],
+      "aliases_b": ["amiodarone", "ondansetron", "ondem", "emeset"],
+      "severity": "moderate",
+      "description": "Combining QT-prolonging medicines may increase the risk of irregular heart rhythms. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "doxycycline",
+      "drug_b": "calcium_iron",
+      "aliases_a": ["doxycycline", "ciprofloxacin", "levofloxacin", "ofloxacin", "ciplox", "oflox"],
+      "aliases_b": ["calcium", "shelcal", "calcimax", "iron", "ferrous ascorbate", "autrin", "orofer xt"],
+      "severity": "low",
+      "description": "Calcium or iron supplements can reduce absorption of tetracycline and fluoroquinolone antibiotics if taken together. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "levothyroxine",
+      "drug_b": "calcium_iron",
+      "aliases_a": ["levothyroxine", "thyronorm", "eltroxin"],
+      "aliases_b": ["calcium", "shelcal", "calcimax", "iron", "ferrous ascorbate", "autrin", "orofer xt"],
+      "severity": "low",
+      "description": "Calcium and iron supplements can interfere with levothyroxine absorption when taken at the same time. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "allopurinol",
+      "drug_b": "azathioprine",
+      "aliases_a": ["allopurinol"],
+      "aliases_b": ["azathioprine", "mercaptopurine"],
+      "severity": "high",
+      "description": "Allopurinol markedly increases levels of azathioprine and can cause severe blood count suppression. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "carbamazepine",
+      "drug_b": "oral_contraceptive",
+      "aliases_a": ["carbamazepine", "phenytoin", "rifampicin"],
+      "aliases_b": ["ethinyl estradiol", "levonorgestrel", "oral contraceptive"],
+      "severity": "moderate",
+      "description": "Enzyme-inducing drugs like carbamazepine or rifampicin can reduce the effectiveness of hormonal contraceptives. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "metformin",
+      "drug_b": "cimetidine",
+      "aliases_a": ["metformin", "glycomet", "galvus met"],
+      "aliases_b": ["cimetidine", "ranitidine", "rantac"],
+      "severity": "low",
+      "description": "H2 blockers such as cimetidine can modestly increase metformin blood levels. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "glimepiride",
+      "drug_b": "fluconazole",
+      "aliases_a": ["glimepiride", "gliclazide", "glycomet-gp"],
+      "aliases_b": ["fluconazole", "ciprofloxacin", "ciplox"],
+      "severity": "moderate",
+      "description": "Fluconazole and certain antibiotics can enhance sulfonylurea effects and increase low blood sugar risk. Discuss with your doctor or pharmacist."
+    },
+    {
+      "drug_a": "tizanidine",
+      "drug_b": "ciprofloxacin",
+      "aliases_a": ["tizanidine"],
+      "aliases_b": ["ciprofloxacin", "fluvoxamine", "ciplox"],
+      "severity": "high",
+      "description": "Ciprofloxacin strongly inhibits tizanidine breakdown, causing severe drowsiness and low blood pressure. Discuss with your doctor or pharmacist."
+    }
+  ]
+}

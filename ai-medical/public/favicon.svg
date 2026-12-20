@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Favicon 3D Logo">
+  <style>
+    :root {
+      --logo-c1: #4b043b;
+      --logo-c2: #9b0752;
+      --logo-c3: #df1b4b;
+      --logo-c4: #f65b35;
+      --logo-c5: #ff982e;
+      --logo-depth: #2a0221;
+      --logo-star-1: #ff703d;
+      --logo-star-2: #d8184b;
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="favBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffdfb" />
+      <stop offset="100%" stop-color="#f7ece8" />
+    </linearGradient>
+    <linearGradient id="favMainGrad" x1="26" y1="26" x2="94" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-c1, #4b043b)" />
+      <stop offset="32%" stop-color="var(--logo-c2, #9b0752)" />
+      <stop offset="65%" stop-color="var(--logo-c3, #df1b4b)" />
+      <stop offset="86%" stop-color="var(--logo-c4, #f65b35)" />
+      <stop offset="100%" stop-color="var(--logo-c5, #ff982e)" />
+    </linearGradient>
+    <linearGradient id="favBowlGrad" x1="40" y1="26" x2="80" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-c1, #4b043b)" />
+      <stop offset="52%" stop-color="var(--logo-c2, #9b0752)" />
+      <stop offset="100%" stop-color="var(--logo-c4, #f65b35)" />
+    </linearGradient>
+    <linearGradient id="favLegGrad" x1="54" y1="62" x2="95" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-c2, #9b0752)" />
+      <stop offset="48%" stop-color="var(--logo-c3, #df1b4b)" />
+      <stop offset="82%" stop-color="var(--logo-c4, #f65b35)" />
+      <stop offset="100%" stop-color="var(--logo-c5, #ff982e)" />
+    </linearGradient>
+    <linearGradient id="favStarGrad" x1="75" y1="24" x2="92" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-star-1, #ff703d)" />
+      <stop offset="100%" stop-color="var(--logo-star-2, #d8184b)" />
+    </linearGradient>
+  </defs>
+
+  <!-- Crisp rounded tile so favicon stands out on light and dark browser tabs -->
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#favBg)" stroke="#edd9d2" stroke-width="2" />
+
+  <g transform="translate(0, 1)">
+    <!-- 3D Extruded Back Depth Layer -->
+    <g transform="translate(2.2, 3)" fill="var(--logo-depth, #2a0221)" opacity="0.86">
+      <path d="M 38 28 C 44 37, 36 52, 28 67 C 22 79, 28 92, 41 92 C 49 92, 54 80, 56 64 C 50 74, 43 79, 38 77 C 33 75, 34 65, 38 54 C 42 44, 45 36, 38 28 Z" />
+      <path d="M 38 28 C 51 25, 68 27, 76 37 C 83 46, 80 59, 66 64 L 55 64 C 58 52, 55 39, 43 32 Z" />
+      <path d="M 55 64 L 66 64 C 73 73, 81 82, 93 87 C 81 92, 68 89, 59 77 C 56 72, 55 68, 55 64 Z" />
+      <path d="M 83 22 C 84.4 28.6, 86.4 30.6, 93 32 C 86.4 33.4, 84.4 35.4, 83 42 C 81.6 35.4, 79.6 33.4, 73 32 C 79.6 30.6, 81.6 28.6, 83 22 Z" />
+    </g>
+
+    <path d="M 55 64 L 66 64 C 73 73, 81 82, 93 87 C 81 92, 68 89, 59 77 C 56 72, 55 68, 55 64 Z" fill="url(#favLegGrad)" />
+    <path d="M 55 64 L 66 64 L 68 68 C 61 68, 57 67, 55 64 Z" fill="var(--logo-depth, #2a0221)" opacity="0.34" />
+    <path d="M 38 28 C 51 25, 68 27, 76 37 C 83 46, 80 59, 66 64 L 55 64 C 58 52, 55 39, 43 32 Z" fill="url(#favBowlGrad)" />
+    <path d="M 38 28 C 44 37, 36 52, 28 67 C 22 79, 28 92, 41 92 C 49 92, 54 80, 56 64 C 50 74, 43 79, 38 77 C 33 75, 34 65, 38 54 C 42 44, 45 36, 38 28 Z" fill="url(#favMainGrad)" />
+    <path d="M 83 22 C 84.4 28.6, 86.4 30.6, 93 32 C 86.4 33.4, 84.4 35.4, 83 42 C 81.6 35.4, 79.6 33.4, 73 32 C 79.6 30.6, 81.6 28.6, 83 22 Z" fill="url(#favStarGrad)" />
+  </g>
+</svg>
