@@ -3316,10 +3316,10 @@ body {
 .reminder-center {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   min-width: 0;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1040px;
   margin-inline: auto;
   box-sizing: border-box;
 }
@@ -3354,16 +3354,12 @@ body {
 .reminder-card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  padding: 32px;
+  padding: 22px;
   box-sizing: border-box;
-}
-
-.reminder-card h3 {
-  font-size: 24px;
 }
 
 .reminder-toolbar,
@@ -3384,10 +3380,10 @@ body {
 .reminder-form-grid label,
 .reminder-date-time {
   display: grid;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -3400,23 +3396,20 @@ body {
 .reminder-date-time input {
   width: 100%;
   min-width: 0;
-  padding: 15px 16px;
-  min-height: 54px;
-  font-size: 16px;
+  padding: 9px 10px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 11px;
   background: var(--bg-card);
   color: var(--text-primary);
   font: inherit;
 }
 
 .reminder-empty-state {
-  padding: 28px;
+  padding: 16px;
   border: 1px dashed var(--border);
   border-radius: 14px;
   color: var(--text-muted);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 13px;
 }
 
 .reminder-notification-list,
@@ -4768,40 +4761,5 @@ body {
   .clay-popover {
     width: min(270px, calc(100vw - 32px));
   }
-}
-/* Larger notification + appointment blocks (user request) */
-.reminder-card {
-  padding: 40px;
-}
-.reminder-card h3 {
-  font-size: 28px;
-}
-.reminder-empty-state {
-  min-height: 150px;
-  display: flex;
-  align-items: center;
-  padding: 36px;
-  font-size: 18px;
-}
-.reminder-toolbar select,
-.reminder-form input,
-.reminder-form select,
-.reminder-form-grid input,
-.reminder-form-grid select,
-.reminder-date-time input {
-  min-height: 68px;
-  padding: 18px 20px;
-  font-size: 18px;
-}
-.reminder-form textarea {
-  min-height: 150px;
-  padding: 18px 20px;
-  font-size: 18px;
-}
-.reminder-toolbar label,
-.reminder-form label,
-.reminder-form-grid label {
-  font-size: 17px;
-  gap: 10px;
 }
 
