@@ -3316,10 +3316,10 @@ body {
 .reminder-center {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   min-width: 0;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1280px;
   margin-inline: auto;
   box-sizing: border-box;
 }
@@ -3354,12 +3354,16 @@ body {
 .reminder-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  padding: 22px;
+  padding: 32px;
   box-sizing: border-box;
+}
+
+.reminder-card h3 {
+  font-size: 24px;
 }
 
 .reminder-toolbar,
@@ -3380,10 +3384,10 @@ body {
 .reminder-form-grid label,
 .reminder-date-time {
   display: grid;
-  gap: 5px;
+  gap: 8px;
   min-width: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -3396,20 +3400,23 @@ body {
 .reminder-date-time input {
   width: 100%;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 15px 16px;
+  min-height: 54px;
+  font-size: 16px;
   border: 1px solid var(--border);
-  border-radius: 11px;
+  border-radius: 14px;
   background: var(--bg-card);
   color: var(--text-primary);
   font: inherit;
 }
 
 .reminder-empty-state {
-  padding: 16px;
+  padding: 28px;
   border: 1px dashed var(--border);
   border-radius: 14px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .reminder-notification-list,
