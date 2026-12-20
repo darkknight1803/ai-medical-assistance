@@ -4769,3 +4769,39 @@ body {
     width: min(270px, calc(100vw - 32px));
   }
 }
+/* Larger notification + appointment blocks (user request) */
+.reminder-card {
+  padding: 40px;
+}
+.reminder-card h3 {
+  font-size: 28px;
+}
+.reminder-empty-state {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  padding: 36px;
+  font-size: 18px;
+}
+.reminder-toolbar select,
+.reminder-form input,
+.reminder-form select,
+.reminder-form-grid input,
+.reminder-form-grid select,
+.reminder-date-time input {
+  min-height: 68px;
+  padding: 18px 20px;
+  font-size: 18px;
+}
+.reminder-form textarea {
+  min-height: 150px;
+  padding: 18px 20px;
+  font-size: 18px;
+}
+.reminder-toolbar label,
+.reminder-form label,
+.reminder-form-grid label {
+  font-size: 17px;
+  gap: 10px;
+}
+
