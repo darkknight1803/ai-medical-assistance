@@ -355,3 +355,14 @@ def test_profile_upsert_and_trend_points(fake_supa):
     points = trend_service.get_trend(USER_A, "Hemoglobin", settings=fake_supa.settings)
     assert len(points) == 2
     assert all(p["value"] == 10.4 and p["date"] == "2026-12-01" for p in points)
+
+
+def test_auth_headers_support_new_and_legacy_keys():
+    # New sb_secret_ keys are not JWTs: apikey header only.
+    new = supabase_store._auth_headers("sb_secret_test")
+    assert new["apikey"] == "sb_secret_test"
+    assert "Authorization" not in new
+    # Legacy service_role JWTs go in both headers.
+    legacy = supabase_store._auth_headers("eyJhbGciOiJIUzI1NiJ9.test.sig")
+    assert legacy["apikey"] == "eyJhbGciOiJIUzI1NiJ9.test.sig"
+    assert legacy["Authorization"] == "Bearer eyJhbGciOiJIUzI1NiJ9.test.sig"

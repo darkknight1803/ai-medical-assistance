@@ -54,16 +54,26 @@ def use_supabase(user_id: str | None, settings: Settings | None = None) -> bool:
     return is_uuid_user(user_id) and supabase_configured(settings)
 
 
+def _auth_headers(key: str) -> dict[str, str]:
+    """Headers for the backend Supabase key, whichever format was pasted.
+
+    Legacy ``service_role`` keys are JWTs and go in both ``apikey`` and
+    ``Authorization: Bearer``. New ``sb_secret_...`` keys are not JWTs:
+    Supabase requires them on the ``apikey`` header only, and anything
+    verifying the Authorization header as a JWT rejects them.
+    """
+    headers = {"apikey": key, "Content-Type": "application/json"}
+    if not key.startswith("sb_"):
+        headers["Authorization"] = f"Bearer {key}"
+    return headers
+
+
 def _client(settings: Settings) -> httpx.Client:
     key = settings.supabase_service_role_key.strip()
     return httpx.Client(
         base_url=f"{settings.supabase_url.rstrip('/')}/rest/v1",
         timeout=_TIMEOUT,
-        headers={
-            "apikey": key,
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-        },
+        headers=_auth_headers(key),
     )
 
 
