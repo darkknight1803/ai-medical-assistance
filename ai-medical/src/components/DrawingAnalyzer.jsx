@@ -220,13 +220,6 @@ export default function DrawingAnalyzer({
             </div>
           </div>
         )}
-
-        <p className="ai-processing-note" role="note">
-          Your drawing is sent to an external AI provider for analysis. This
-          is informational only and does not replace medical advice. In an
-          emergency, do not wait for this app — call <strong>112</strong> or
-          your local emergency number.
-        </p>
         {analysisBlockedReason && !isAnalyzing && (
           <p className="analysis-blocked-note" role="status">
             {analysisBlockedReason}{" "}
