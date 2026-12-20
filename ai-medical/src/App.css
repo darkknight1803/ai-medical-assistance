@@ -36,7 +36,7 @@
   --surface: #fff9f5;
   --surface-elevated: #fdf2e8;
   --surface-soft: #ffe8d6;
-  --surface-header: rgba(250, 240, 232, 0.86);
+  --surface-header: rgba(250, 240, 232, 0.97);
 
   --hero-gradient: linear-gradient(125deg, #fff8f2 0%, #fde5d3 54%, #f8bf9f 100%);
   --sidebar-gradient: linear-gradient(180deg, #38221e 0%, #4c2d27 56%, #2b1916 100%);
@@ -103,7 +103,7 @@
   --surface: #38221e;
   --surface-elevated: #452b26;
   --surface-soft: #4e312b;
-  --surface-header: rgba(36, 23, 21, 0.88);
+  --surface-header: rgba(36, 23, 21, 0.97);
 
   --hero-gradient: linear-gradient(125deg, #3c2420 0%, #4d2e28 54%, #65382e 100%);
   --sidebar-gradient: linear-gradient(180deg, #1b100e 0%, #2d1a17 56%, #180d0b 100%);
@@ -4696,6 +4696,38 @@ body {
   color: var(--text-primary);
   font-size: 15px;
   margin-bottom: 8px;
+}
+
+.auth-password-field {
+  position: relative;
+}
+
+.auth-password-field input {
+  padding-right: 48px;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(calc(-50% - 4px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary, var(--text-primary));
+  cursor: pointer;
+}
+
+.auth-password-toggle:hover,
+.auth-password-toggle:focus-visible {
+  background: var(--surface);
+  outline: 2px solid var(--border);
+  outline-offset: 1px;
 }
 
 .auth-submit {

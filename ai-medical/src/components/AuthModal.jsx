@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, LogIn, ShieldAlert, UserPlus, X } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogIn, ShieldAlert, UserPlus, X } from "lucide-react";
 import {
   isSupabaseConfigured,
   signInWithPassword,
@@ -18,6 +18,7 @@ function AuthModal({ open, onClose, onSignedIn }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [isBusy, setIsBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const emailRef = useRef(null);
 
   // Reset transient form state each time the dialog opens (render-time
@@ -29,6 +30,7 @@ function AuthModal({ open, onClose, onSignedIn }) {
       setError("");
       setNotice("");
       setPassword("");
+      setShowPassword(false);
     }
   }
 
@@ -173,16 +175,28 @@ function AuthModal({ open, onClose, onSignedIn }) {
                 placeholder="you@example.com"
               />
               <label htmlFor="auth-password">Password</label>
-              <input
-                id="auth-password"
-                type="password"
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                required
-                minLength={6}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="At least 6 characters"
-              />
+              <div className="auth-password-field">
+                <input
+                  id="auth-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="At least 6 characters"
+                />
+                <button
+                  type="button"
+                  className="auth-password-toggle"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  title={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
               <button type="submit" className="btn-clay-primary auth-submit" disabled={isBusy}>
                 {isBusy ? (
                   <>

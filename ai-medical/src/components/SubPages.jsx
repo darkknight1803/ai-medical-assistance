@@ -299,8 +299,16 @@ export function DetailedReportView({
               style={{ minHeight: 240 }}
             >
               <ClayDoc3D size={46} />
-              <h4 style={{ marginTop: 10 }}>No document uploaded yet</h4>
-              <p>Click to go to the Upload Studio and attach a report or Rx.</p>
+              <h4 style={{ marginTop: 10 }}>
+                {analysisResult
+                  ? "Original document preview not saved"
+                  : "No document uploaded yet"}
+              </h4>
+              <p>
+                {analysisResult
+                  ? "Your extracted values and explanation are saved to your account. The original file preview is only available in the session where you uploaded it."
+                  : "Click to go to the Upload Studio and attach a report or Rx."}
+              </p>
             </div>
           )}
 
@@ -1472,6 +1480,14 @@ export function TrendsView({ theme = "light" }) {
         {!loading && !error && labels.length === 0 && (
           <div className="next-step-box">
             Upload at least 2 lab reports containing the same test to view a trend chart.
+          </div>
+        )}
+
+        {!loading && !error && points.length === 1 && (
+          <div className="next-step-box" style={{ marginBottom: 14 }}>
+            Only 1 report with {selectedLabel || "this test"} so far
+            {points[0]?.date ? ` (${points[0].date})` : ""}. Upload one more
+            report with the same test and the trend line will appear here.
           </div>
         )}
 
